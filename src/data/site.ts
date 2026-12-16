@@ -4,7 +4,7 @@ export const SITE = {
 	role: 'smart contracts and full-stack engineer',
 	description:
 		'Smart contracts and full-stack engineer building Ethereum applications and the future of money.',
-	url: 'https://gopinho.pages.dev',
+	url: 'https://gopinho.com',
 	email: 'gopinho@protonmail.com',
 	bio: [
 		"Hello, I am <strong>Gopinho</strong> (Gurpreet). I'm a smart contracts and full-stack engineer.",

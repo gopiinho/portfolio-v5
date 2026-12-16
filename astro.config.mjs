@@ -4,8 +4,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-	// Update this to your production domain before deploying.
-	site: 'https://gopinho.pages.dev',
+	// Production URL used for canonical links, sitemap, and RSS.
+	site: 'https://gopinho.com',
 	trailingSlash: 'always',
 	integrations: [sitemap()],
 	prefetch: {

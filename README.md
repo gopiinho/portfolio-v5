@@ -1,6 +1,6 @@
 # Personal site
 
-A small, static personal site: resume on the home page, a Markdown blog, a photo gallery, and a couple of personal pages. Built with [Astro](https://astro.build) and deployed to Cloudflare Pages.
+A small, static personal site: resume on the home page, a Markdown blog, a photo gallery, and a couple of personal pages. Built with [Astro](https://astro.build) and deployed to Cloudflare Workers.
 
 No database, no CMS, no client-side framework. Posts are Markdown files in a folder.
 
@@ -125,25 +125,39 @@ It is published at `/now/` and, because `nav` is set, appears in the header in t
 
 The included pages are `/about` and `/uses`.
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare Workers
+
+The repo includes `wrangler.jsonc` for a static-assets Worker: Wrangler uploads `dist/` directly, with no Astro adapter and no server code. `wrangler.jsonc` also sets `not_found_handling: "404-page"` so the custom 404 page is used.
 
 1. Push the repository to GitHub.
-2. In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Connect to Git**.
-3. Pick the repository and use:
-   - **Framework preset:** Astro
+2. In the Cloudflare dashboard, connect the repository to a Worker via **Workers Builds** (or create the Worker first, then connect Git). The Worker name in the dashboard must match `name` in `wrangler.jsonc` (currently `portfolio`).
+3. Use these build settings:
+   - **Root directory:** `/`
+   - **Production branch:** `main`
    - **Build command:** `bun run build`
-   - **Build output directory:** `dist`
-4. Deploy.
+   - **Deploy command:** `npx wrangler deploy`
+   - **Preview command:** `npx wrangler preview` (default)
+4. Enable **Preview Builds** under **Settings → Build → Branch control** to get preview deployments on pushes to non-production branches and PRs.
+5. Push to `main` to deploy production.
 
-Cloudflare's build image includes Bun, so no extra configuration is needed.
+The Workers build image includes Bun (`packageManager` is pinned to `bun@1.4.4`) and Node 22, so no extra build configuration is needed.
 
-After you have a domain, update the URL in three places:
+The production URL is set to `https://gopinho.com` in three places:
 
 - `site` in `astro.config.mjs`
 - `SITE.url` in `src/data/site.ts`
 - the sitemap URL in `public/robots.txt`
 
-The included `public/_headers` adds basic security headers and long-lived caching for hashed assets. `public/robots.txt` and `@astrojs/sitemap` are already wired up.
+If you deploy under a different domain, update those along with the custom domain on the Worker. Attach the domain to the Worker under **Settings → Domains & Routes** in the Cloudflare dashboard.
+
+To test the Worker build locally:
+
+```bash
+bun run build
+bunx wrangler dev
+```
+
+The included `public/_headers` is picked up by Workers static assets for security headers and long-lived caching for hashed assets. `public/robots.txt` and `@astrojs/sitemap` are already wired up.
 
 ## Customizing the look
 
@@ -175,7 +189,6 @@ scripts/new-post.mjs    post scaffolding
 
 Most personal content now comes from the older gopinho.com site. These are still placeholders:
 
-- `site` in `astro.config.mjs`, `SITE.url` in `src/data/site.ts`, and the sitemap URL in `public/robots.txt` (currently `gopinho.pages.dev`)
 - `src/content/blog/_template.md` — a hidden template, not published; the blog has no live posts yet
 - the experience and education entries in `src/data/resume.ts` (not rendered)
 - `public/og.png` and `public/favicon.svg` if you want different artwork
