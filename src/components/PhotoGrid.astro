@@ -1,0 +1,136 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getPhotos } from '../utils/photos';
+
+const photos = getPhotos();
+const items = await Promise.all(
+	photos.map(async (photo) => {
+		const full = await getImage({
+			src: photo.src,
+			width: Math.min(photo.src.width, 1800),
+			format: 'webp',
+			quality: 82,
+		});
+		return { ...photo, full: full.src };
+	}),
+);
+---
+
+<div class="photo-grid">
+	{
+		items.map((item) => (
+			<figure
+				class="photo"
+				data-full={item.full}
+				data-caption={item.caption}
+				tabindex="0"
+				role="button"
+				aria-label={`View larger: ${item.caption}`}
+			>
+				<Image
+					src={item.src}
+					alt={item.alt}
+					widths={[320, 480, 640, 800]}
+					sizes="(min-width: 1024px) 21vw, (min-width: 720px) 30vw, 46vw"
+					loading="lazy"
+				/>
+				<figcaption>{item.caption}</figcaption>
+			</figure>
+		))
+	}
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+	<button type="button" class="lightbox-close" data-close aria-label="Close photo viewer">[x]</button>
+	<button type="button" class="lightbox-prev" data-prev aria-label="Previous photo">&lt;-</button>
+	<button type="button" class="lightbox-next" data-next aria-label="Next photo">-&gt;</button>
+	<figure class="lightbox-figure">
+		<img id="lightbox-image" alt="" />
+		<figcaption class="lightbox-caption">
+			<span id="lightbox-caption"></span>
+			<span class="lightbox-counter" id="lightbox-counter"></span>
+		</figcaption>
+	</figure>
+</dialog>
+
+<script>
+	const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+
+	if (dialog) {
+		const figures = Array.from(document.querySelectorAll<HTMLElement>('.photo'));
+		const image = document.getElementById('lightbox-image') as HTMLImageElement;
+		const caption = document.getElementById('lightbox-caption') as HTMLElement;
+		const counter = document.getElementById('lightbox-counter') as HTMLElement;
+		const closeButton = dialog.querySelector<HTMLButtonElement>('[data-close]');
+		const prevButton = dialog.querySelector<HTMLButtonElement>('[data-prev]');
+		const nextButton = dialog.querySelector<HTMLButtonElement>('[data-next]');
+		let index = 0;
+		let touchStart = 0;
+
+		const show = (nextIndex: number) => {
+			index = (nextIndex + figures.length) % figures.length;
+			const figure = figures[index];
+			const source = figure.dataset.full ?? '';
+			const text = figure.dataset.caption ?? '';
+			image.src = source;
+			image.alt = text;
+			caption.textContent = text;
+			counter.textContent = `${index + 1} / ${figures.length}`;
+
+			for (const offset of [-1, 1]) {
+				const neighbor = figures[(index + offset + figures.length) % figures.length];
+				if (neighbor?.dataset.full) new Image().src = neighbor.dataset.full;
+			}
+		};
+
+		const open = (nextIndex: number) => {
+			show(nextIndex);
+			if (!dialog.open) dialog.showModal();
+			document.documentElement.style.overflow = 'hidden';
+		};
+
+		figures.forEach((figure, figureIndex) => {
+			figure.addEventListener('click', () => open(figureIndex));
+			figure.addEventListener('keydown', (event) => {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					open(figureIndex);
+				}
+			});
+		});
+
+		closeButton?.addEventListener('click', () => dialog.close());
+		prevButton?.addEventListener('click', () => show(index - 1));
+		nextButton?.addEventListener('click', () => show(index + 1));
+
+		dialog.addEventListener('close', () => {
+			document.documentElement.style.overflow = '';
+		});
+
+		dialog.addEventListener('click', (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+
+		dialog.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowLeft') show(index - 1);
+			if (event.key === 'ArrowRight') show(index + 1);
+		});
+
+		dialog.addEventListener(
+			'touchstart',
+			(event) => {
+				touchStart = event.changedTouches[0].clientX;
+			},
+			{ passive: true },
+		);
+
+		dialog.addEventListener(
+			'touchend',
+			(event) => {
+				const delta = event.changedTouches[0].clientX - touchStart;
+				if (Math.abs(delta) > 50) show(index + (delta < 0 ? 1 : -1));
+			},
+			{ passive: true },
+		);
+	}
+</script>

@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+
+const pages = await getCollection('pages', ({ data }) => data.nav !== undefined);
+const pageLinks = pages
+	.sort((a, b) => (a.data.nav ?? 99) - (b.data.nav ?? 99))
+	.map((page) => ({ label: page.data.title, href: `/${page.id}/` }));
+
+const nav = [
+	{ label: 'Home', href: '/' },
+	{ label: 'Blog', href: '/blog/' },
+	{ label: 'My art & photos', href: '/photos/' },
+	...pageLinks,
+];
+
+const current = Astro.url.pathname;
+const isCurrent = (href: string) =>
+	href === '/' ? current === '/' : current === href || current.startsWith(`${href.replace(/\/$/, '')}/`);
+---
+
+<header class="site-header">
+	<div class="wrap header-inner">
+		<nav class="site-nav" aria-label="Main">
+			<ul>
+				{
+					nav.map((item) => (
+						<li>
+							<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+								{isCurrent(item.href) ? `[${item.label.toLowerCase()}]` : item.label.toLowerCase()}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>

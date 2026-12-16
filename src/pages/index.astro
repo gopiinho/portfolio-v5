@@ -1,16 +1,136 @@
 ---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { SITE, SOCIALS, STACK } from '../data/site';
+import { OPEN_SOURCE, PROJECTS } from '../data/resume';
+import { visiblePosts } from '../utils/posts';
+import { getPhotos } from '../utils/photos';
+
+const posts = visiblePosts(await getCollection('blog'));
+const latest = posts.slice(0, 3);
+const photos = getPhotos().slice(0, 3);
+const github = SOCIALS.find((social) => social.label === 'GitHub')?.href ?? 'https://github.com';
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: SITE.name,
+	jobTitle: SITE.role,
+	description: SITE.description,
+	url: SITE.url,
+	email: `mailto:${SITE.email}`,
+	knowsAbout: [...STACK],
+	sameAs: SOCIALS.filter((social) => social.href.startsWith('http')).map((social) => social.href),
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout jsonLd={jsonLd}>
+	<section class="hero">
+		<h1 class="sr-only">{SITE.name}</h1>
+		<p class="eyebrow">
+			<span class="prompt">$</span>{SITE.role.toLowerCase()}
+		</p>
+		<div class="hero-bio">
+			{SITE.bio.map((paragraph) => <p set:html={paragraph} />)}
+		</div>
+		<ul class="hero-links">
+			{
+				SOCIALS.map((social) => (
+					<li>
+						<a
+							href={social.href}
+							target={social.href.startsWith('http') ? '_blank' : undefined}
+							rel={social.href.startsWith('http') ? 'me noopener noreferrer' : undefined}
+						>
+							[{social.label.toLowerCase()}]
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section class="section" aria-labelledby="build">
+		<div class="section-head">
+			<h2 class="section-title" id="build"><span class="hash" aria-hidden="true">##</span> what i build</h2>
+			<a class="section-link" href={github} target="_blank" rel="noopener noreferrer">[more on github]</a>
+		</div>
+		<ul class="projects">
+			{
+				PROJECTS.map((project) => (
+					<li>
+						<a class="project" href={project.href} target="_blank" rel="noopener noreferrer">
+							<span>
+								<span class="project-name">
+									{project.name} <span class="project-link">[visit]</span>
+								</span>
+								<span class="project-desc">{project.description}</span>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section class="section" aria-labelledby="open-source">
+		<div class="section-head">
+			<h2 class="section-title" id="open-source"><span class="hash" aria-hidden="true">##</span> open-source</h2>
+			<a class="section-link" href={github} target="_blank" rel="noopener noreferrer">[github profile]</a>
+		</div>
+		<ul class="oss-list">
+			{
+				OPEN_SOURCE.map((item) => (
+					<li class="oss-item">
+						<p class="oss-name">
+							<a href={item.href} target="_blank" rel="noopener noreferrer">
+								{item.name}
+							</a>
+							<a class="oss-tag" href={item.href} target="_blank" rel="noopener noreferrer">
+								[github]
+							</a>
+							{item.links?.map((link) => (
+								<a class="oss-tag" href={link.href} target="_blank" rel="noopener noreferrer">
+									[{link.label}]
+								</a>
+							))}
+						</p>
+						<p class="project-desc">{item.description}</p>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	{
+		latest.length > 0 && (
+			<section class="section" aria-labelledby="writing">
+				<div class="section-head">
+					<h2 class="section-title" id="writing"><span class="hash" aria-hidden="true">##</span> writing</h2>
+					<a class="section-link" href="/blog/">[all posts]</a>
+				</div>
+				<PostList posts={latest} />
+			</section>
+		)
+	}
+
+	{
+		photos.length > 0 && (
+			<section class="section" aria-labelledby="art">
+				<div class="section-head">
+					<h2 class="section-title" id="art"><span class="hash" aria-hidden="true">##</span> my art &amp; photos</h2>
+					<a class="section-link" href="/photos/">[view all]</a>
+				</div>
+				<div class="photo-strip">
+					{photos.map((photo) => (
+						<a href="/photos/" aria-label={`My art and photos: ${photo.caption}`}>
+							<Image src={photo.src} alt={photo.alt} widths={[240, 360, 480]} sizes="(min-width: 736px) 14rem, 30vw" loading="lazy" />
+						</a>
+					))}
+				</div>
+			</section>
+		)
+	}
+</BaseLayout>

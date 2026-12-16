@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { isoDate } from '../utils/posts';
+
+export async function getStaticPaths() {
+	const pages = await getCollection('pages');
+	return pages.map((page) => ({
+		params: { slug: page.id },
+		props: { page },
+	}));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const { title, description, updated } = page.data;
+---
+
+<BaseLayout title={title} description={description}>
+	<article>
+		<header class="page-head">
+			<h1>{title}</h1>
+			{description && <p class="lede">{description}</p>}
+			{
+				updated && (
+					<p class="page-meta">
+						updated <time datetime={isoDate(updated)}>{isoDate(updated)}</time>
+					</p>
+				)
+			}
+		</header>
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
+</BaseLayout>

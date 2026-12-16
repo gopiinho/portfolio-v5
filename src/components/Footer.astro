@@ -1,0 +1,30 @@
+---
+import { SITE, SOCIALS } from '../data/site';
+
+const year = new Date().getFullYear();
+const built = new Date().toISOString().slice(0, 10);
+---
+
+<footer class="site-footer">
+	<div class="wrap footer-inner">
+		<p>
+			© {year} {SITE.name} · last updated <time datetime={built}>{built}</time>
+		</p>
+		<ul class="footer-links">
+			{
+				SOCIALS.map((social) => (
+					<li>
+						<a
+							href={social.href}
+							target={social.href.startsWith('http') ? '_blank' : undefined}
+							rel={social.href.startsWith('http') ? 'me noopener noreferrer' : undefined}
+						>
+							[{social.label.toLowerCase()}]
+						</a>
+					</li>
+				))
+			}
+			<li><a href="/rss.xml">[rss]</a></li>
+		</ul>
+	</div>
+</footer>
