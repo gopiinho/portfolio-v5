@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { SITE } from '../data/site';
+import { isoDate, readingTime, type Post } from '../utils/posts';
+
+interface Props {
+	post: Post;
+	prev?: Post;
+	next?: Post;
+}
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, updated, tags, cover, coverAlt } = post.data;
+const minutes = readingTime(post.body);
+const url = new URL(`/blog/${post.id}/`, Astro.site ?? SITE.url).href;
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: isoDate(date),
+	...(updated ? { dateModified: isoDate(updated) } : {}),
+	url,
+	author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+};
+---
+
+<BaseLayout title={title} description={description} type="article" image={cover?.src} jsonLd={jsonLd}>
+	<article>
+		<header class="post-header">
+			<p class="page-meta">
+				<time datetime={isoDate(date)}>{isoDate(date)}</time>
+				<span class="sep">·</span>
+				<span>{minutes} min read</span>
+				{
+					post.data.draft && (
+						<>
+							<span class="sep">·</span>
+							<span class="draft-flag">draft</span>
+						</>
+					)
+				}
+				{
+					updated && (
+						<>
+							<span class="sep">·</span>
+							<span>updated {isoDate(updated)}</span>
+						</>
+					)
+				}
+			</p>
+			<h1>{title}</h1>
+			{description && <p class="lede">{description}</p>}
+		</header>
+
+		{
+			cover && (
+				<figure class="post-cover">
+					<Image src={cover} alt={coverAlt ?? ''} widths={[600, 900, 1200]} sizes="(min-width: 736px) 736px, 100vw" />
+					{coverAlt && <figcaption>{coverAlt}</figcaption>}
+				</figure>
+			)
+		}
+
+		<div class="prose">
+			<Content />
+		</div>
+
+		<footer class="post-footer">
+			{
+				tags.length > 0 && (
+					<ul class="tag-list" aria-label="Tags">
+						{tags.map((tag) => <li>[{tag}]</li>)}
+					</ul>
+				)
+			}
+
+			{
+				(prev || next) && (
+					<nav class="post-nav" aria-label="More posts">
+						<div>
+							{prev && (
+								<a href={`/blog/${prev.id}/`}>
+									<span class="post-nav-label">previous</span>
+									<span class="post-nav-title">{prev.data.title}</span>
+								</a>
+							)}
+						</div>
+						<div class="next">
+							{next && (
+								<a href={`/blog/${next.id}/`}>
+									<span class="post-nav-label">next</span>
+									<span class="post-nav-title">{next.data.title}</span>
+								</a>
+							)}
+						</div>
+					</nav>
+				)
+			}
+
+			<a class="back-link" href="/blog/">&lt;- all posts</a>
+		</footer>
+	</article>
+</BaseLayout>

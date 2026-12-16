@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { groupByYear, visiblePosts } from '../../utils/posts';
+import { SITE } from '../../data/site';
+
+const posts = visiblePosts(await getCollection('blog'));
+const years = groupByYear(posts);
+---
+
+<BaseLayout title="Blog" description={`Notes on software, systems, and side projects by ${SITE.name}.`}>
+	<header class="page-head">
+		<h1>blog</h1>
+		<p class="lede">
+			Notes on software, systems, and the occasional side project. Longer thoughts, written down before they
+			disappear.
+		</p>
+		<p class="page-meta"><a href="/rss.xml">[rss]</a></p>
+	</header>
+
+	{
+		years.map((group) => (
+			<section aria-labelledby={`year-${group.year}`}>
+				<h2 class="year-label" id={`year-${group.year}`}>
+					{group.year}
+				</h2>
+				<PostList posts={group.posts} />
+			</section>
+		))
+	}
+
+	{
+		posts.length === 0 && (
+			<div class="empty-state">
+				<p><span class="prompt">$</span> ls blog</p>
+				<p>No posts yet. Check back soon.</p>
+			</div>
+		)
+	}
+</BaseLayout>
