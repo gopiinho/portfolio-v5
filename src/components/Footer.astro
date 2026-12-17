@@ -2,14 +2,11 @@
 import { SITE, SOCIALS } from '../data/site';
 
 const year = new Date().getFullYear();
-const built = new Date().toISOString().slice(0, 10);
 ---
 
 <footer class="site-footer">
 	<div class="wrap footer-inner">
-		<p>
-			© {year} {SITE.name} · last updated <time datetime={built}>{built}</time>
-		</p>
+		<p>© {year} {SITE.name}</p>
 		<ul class="footer-links">
 			{
 				SOCIALS.map((social) => (

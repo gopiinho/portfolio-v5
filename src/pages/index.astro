@@ -29,9 +29,6 @@ const jsonLd = {
 <BaseLayout jsonLd={jsonLd}>
 	<section class="hero">
 		<h1 class="sr-only">{SITE.name}</h1>
-		<p class="eyebrow">
-			<span class="prompt">$</span>{SITE.role.toLowerCase()}
-		</p>
 		<div class="hero-bio">
 			{SITE.bio.map((paragraph) => <p set:html={paragraph} />)}
 		</div>
@@ -87,9 +84,6 @@ const jsonLd = {
 						<p class="oss-name">
 							<a href={item.href} target="_blank" rel="noopener noreferrer">
 								{item.name}
-							</a>
-							<a class="oss-tag" href={item.href} target="_blank" rel="noopener noreferrer">
-								[github]
 							</a>
 							{item.links?.map((link) => (
 								<a class="oss-tag" href={link.href} target="_blank" rel="noopener noreferrer">

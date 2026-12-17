@@ -20,6 +20,9 @@
 
 	--measure: 48rem;
 	--measure-prose: 44rem;
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* --------------------------------------------------------------------------
@@ -85,6 +88,11 @@ h3,
 h4 {
 	font-weight: 700;
 	line-height: 1.25;
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
 }
 
 ::selection {
@@ -105,7 +113,8 @@ a {
 	color: var(--link);
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
-	text-underline-offset: 2px;
+	text-underline-offset: 3px;
+	transition: color 160ms ease;
 }
 
 a:visited {
@@ -153,6 +162,41 @@ a:hover {
 	padding-block: 2.5rem 3.5rem;
 }
 
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.site-main .wrap > :not(dialog) {
+	animation: rise-in 300ms var(--ease-out) backwards;
+}
+
+.site-main .wrap > :not(dialog):nth-child(2) {
+	animation-delay: 40ms;
+}
+
+.site-main .wrap > :not(dialog):nth-child(3) {
+	animation-delay: 80ms;
+}
+
+.site-main .wrap > :not(dialog):nth-child(4) {
+	animation-delay: 120ms;
+}
+
+.site-main .wrap > :not(dialog):nth-child(5) {
+	animation-delay: 160ms;
+}
+
+.site-main .wrap > :not(dialog):nth-child(n + 6) {
+	animation-delay: 200ms;
+}
+
 .skip {
 	position: absolute;
 	left: 1rem;
@@ -190,7 +234,7 @@ a:hover {
 
 .site-header {
 	padding-block: 1.25rem 0.85rem;
-	border-bottom: 1px solid var(--rule);
+	border-bottom: 1px dashed var(--rule-soft);
 }
 
 .header-inner {
@@ -227,9 +271,9 @@ a:hover {
 
 .site-footer {
 	margin-top: 4rem;
-	border-top: 1px solid var(--rule);
+	border-top: 1px dashed var(--rule-soft);
 	padding-block: 1rem 2rem;
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	color: var(--muted);
 }
 
@@ -271,19 +315,13 @@ a:hover {
 	line-height: 1.15;
 }
 
-.eyebrow {
-	margin-top: 0.55rem;
-	font-size: 0.95rem;
-	color: var(--ink);
-}
-
 .prompt {
 	margin-right: 0.4rem;
 	color: var(--muted);
 }
 
 .hero-bio {
-	margin-top: 1.5rem;
+	margin-top: 0;
 	max-width: 70ch;
 	color: var(--ink-soft);
 }
@@ -320,12 +358,11 @@ a:hover {
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 1rem;
-	border-bottom: 1px solid var(--rule);
 	padding-bottom: 0.35rem;
 }
 
 .section-title {
-	font-size: 0.95rem;
+	font-size: 1rem;
 	font-weight: 700;
 	letter-spacing: 0;
 }
@@ -337,7 +374,7 @@ a:hover {
 }
 
 .section-link {
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	white-space: nowrap;
 }
 
@@ -357,7 +394,7 @@ a:hover {
 }
 
 .job-role {
-	font-size: 0.95rem;
+	font-size: 1rem;
 	font-weight: 700;
 	letter-spacing: 0;
 }
@@ -368,7 +405,7 @@ a:hover {
 }
 
 .job-dates {
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	color: var(--muted);
 	white-space: nowrap;
 	text-transform: lowercase;
@@ -377,13 +414,14 @@ a:hover {
 .job-summary {
 	margin-top: 0.35rem;
 	max-width: 70ch;
-	font-size: 0.88rem;
+	font-size: 0.92rem;
+	line-height: 1.6;
 	color: var(--ink-soft);
 }
 
 .job-tech {
 	margin-top: 0.3rem;
-	font-size: 0.72rem;
+	font-size: 0.76rem;
 	color: var(--muted);
 }
 
@@ -398,6 +436,7 @@ a:hover {
 	display: block;
 	padding-block: 0.9rem;
 	border-bottom: 1px dotted var(--rule-soft);
+	transition: transform 180ms var(--ease-out);
 }
 
 .project:hover .project-name {
@@ -405,14 +444,14 @@ a:hover {
 }
 
 .project-name {
-	font-size: 0.95rem;
+	font-size: 1rem;
 	font-weight: 700;
 }
 
 .project-link {
 	margin-left: 0.35rem;
 	color: var(--link);
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	font-weight: 400;
 }
 
@@ -420,7 +459,8 @@ a:hover {
 	display: block;
 	margin-top: 0.2rem;
 	max-width: 70ch;
-	font-size: 0.85rem;
+	font-size: 0.9rem;
+	line-height: 1.6;
 	color: var(--muted);
 }
 
@@ -437,7 +477,7 @@ a:hover {
 }
 
 .oss-name {
-	font-size: 0.95rem;
+	font-size: 1rem;
 	font-weight: 700;
 }
 
@@ -452,7 +492,7 @@ a:hover {
 
 .oss-tag {
 	margin-left: 0.35rem;
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	font-weight: 400;
 }
 
@@ -470,16 +510,17 @@ a:hover {
 	gap: 1.25rem;
 	padding-block: 0.8rem;
 	border-bottom: 1px dotted var(--rule-soft);
+	transition: transform 180ms var(--ease-out);
 }
 
 .post-row time {
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	color: var(--muted);
 	white-space: nowrap;
 }
 
 .post-title {
-	font-size: 0.95rem;
+	font-size: 1rem;
 	font-weight: 700;
 }
 
@@ -491,7 +532,8 @@ a:hover {
 	display: block;
 	margin-top: 0.15rem;
 	max-width: 70ch;
-	font-size: 0.85rem;
+	font-size: 0.9rem;
+	line-height: 1.6;
 	color: var(--muted);
 }
 
@@ -547,14 +589,17 @@ a:hover {
 
 .photo-strip a {
 	display: block;
-	border: 1px solid var(--rule);
+	overflow: hidden;
+	border: 1px dashed var(--rule);
 	background: var(--paper-deep);
+	transition: transform 160ms var(--ease-out);
 }
 
 .photo-strip img {
 	width: 100%;
 	aspect-ratio: 4 / 3;
 	object-fit: contain;
+	transition: transform 260ms var(--ease-out);
 }
 
 /* --------------------------------------------------------------------------
@@ -585,7 +630,8 @@ a:hover {
 .lede {
 	margin-top: 0.75rem;
 	max-width: 70ch;
-	font-size: 0.92rem;
+	font-size: 0.95rem;
+	line-height: 1.6;
 	color: var(--muted);
 }
 
@@ -594,7 +640,7 @@ a:hover {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.35rem 0.6rem;
-	font-size: 0.75rem;
+	font-size: 0.78rem;
 	color: var(--muted);
 }
 
@@ -616,7 +662,7 @@ a:hover {
 }
 
 .tag-list li {
-	font-size: 0.72rem;
+	font-size: 0.76rem;
 	color: var(--muted);
 }
 
@@ -626,7 +672,7 @@ a:hover {
 
 .post-cover {
 	margin: 0 0 1.75rem;
-	border: 1px solid var(--rule);
+	border: 1px dashed var(--rule);
 	background: var(--paper-deep);
 }
 
@@ -636,7 +682,7 @@ a:hover {
 
 .post-cover figcaption {
 	padding: 0.35rem 0.5rem;
-	border-top: 1px solid var(--rule);
+	border-top: 1px dotted var(--rule-soft);
 	font-size: 0.75rem;
 	color: var(--muted);
 }
@@ -671,7 +717,6 @@ a:hover {
 .prose h2 {
 	margin-block: 2.25rem 0.7rem;
 	padding-bottom: 0.25rem;
-	border-bottom: 1px dotted var(--rule-soft);
 	font-size: 1.15rem;
 	letter-spacing: -0.01em;
 }
@@ -717,7 +762,7 @@ a:hover {
 .prose blockquote {
 	margin-block: 1.5rem;
 	padding: 0.1rem 0 0.1rem 0.9rem;
-	border-left: 2px solid var(--rule);
+	border-left: 2px dashed var(--rule);
 	color: var(--muted);
 }
 
@@ -737,10 +782,10 @@ a:hover {
 	margin-block: 1.5rem;
 	padding: 0.9rem 1rem;
 	background: var(--code-bg) !important;
-	border: 1px solid var(--rule);
+	border: 1px dashed var(--rule);
 	overflow-x: auto;
-	font-size: 0.8rem;
-	line-height: 1.6;
+	font-size: 0.84rem;
+	line-height: 1.65;
 	tab-size: 2;
 }
 
@@ -754,7 +799,7 @@ a:hover {
 
 .prose img {
 	margin-block: 1.5rem;
-	border: 1px solid var(--rule);
+	border: 1px dashed var(--rule);
 }
 
 .prose figure {
@@ -774,7 +819,7 @@ a:hover {
 .prose hr {
 	margin-block: 2rem;
 	border: 0;
-	border-top: 1px solid var(--rule);
+	border-top: 1px dashed var(--rule-soft);
 }
 
 .prose table {
@@ -790,7 +835,7 @@ a:hover {
 .prose th,
 .prose td {
 	padding: 0.35rem 0.5rem;
-	border: 1px solid var(--rule);
+	border: 1px dashed var(--rule-soft);
 	text-align: left;
 	vertical-align: top;
 }
@@ -803,7 +848,7 @@ a:hover {
 
 .prose kbd {
 	padding: 0.05em 0.3em;
-	border: 1px solid var(--rule);
+	border: 1px dashed var(--rule-soft);
 	background: var(--paper-deep);
 	font-family: inherit;
 	font-size: 0.8em;
@@ -842,7 +887,7 @@ a:hover {
 	max-width: var(--measure-prose);
 	margin-top: 2.5rem;
 	padding-top: 1rem;
-	border-top: 1px solid var(--rule);
+	border-top: 1px dashed var(--rule);
 }
 
 .post-footer .tag-list {
@@ -858,7 +903,7 @@ a:hover {
 .post-nav-label {
 	display: block;
 	margin-bottom: 0.15rem;
-	font-size: 0.7rem;
+	font-size: 0.74rem;
 	color: var(--muted);
 }
 
@@ -878,7 +923,7 @@ a:hover {
 .back-link {
 	display: inline-block;
 	margin-top: 1.5rem;
-	font-size: 0.8rem;
+	font-size: 0.84rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -893,20 +938,26 @@ a:hover {
 .photo {
 	margin: 0 0 0.7rem;
 	break-inside: avoid;
-	border: 1px solid var(--rule);
+	border: 1px dashed var(--rule);
 	background: var(--paper-deep);
 	cursor: zoom-in;
+	transition: transform 160ms var(--ease-out);
+}
+
+.photo-media {
+	overflow: hidden;
 }
 
 .photo img {
 	width: 100%;
+	transition: transform 260ms var(--ease-out);
 }
 
 .photo figcaption {
 	padding: 0.35rem 0.45rem;
-	border-top: 1px solid var(--rule);
+	border-top: 1px dotted var(--rule-soft);
 	background: var(--paper);
-	font-size: 0.7rem;
+	font-size: 0.74rem;
 	color: var(--muted);
 }
 
@@ -930,6 +981,13 @@ a:hover {
 	background: #0b0b0b;
 	color: var(--paper);
 	overflow: hidden;
+	opacity: 0;
+	transform: scale(0.98);
+	transition:
+		opacity 160ms ease-out,
+		transform 200ms var(--ease-out),
+		overlay 200ms allow-discrete,
+		display 200ms allow-discrete;
 }
 
 .lightbox[open] {
@@ -937,6 +995,19 @@ a:hover {
 	grid-template-rows: 1fr auto;
 	place-items: center;
 	padding: 3rem 4rem 2rem;
+	opacity: 1;
+	transform: scale(1);
+}
+
+@starting-style {
+	.lightbox[open] {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+}
+
+.lightbox :focus-visible {
+	outline-color: var(--paper);
 }
 
 .lightbox::backdrop {
@@ -957,12 +1028,12 @@ a:hover {
 	width: auto;
 	height: auto;
 	object-fit: contain;
-	border: 1px solid var(--paper);
+	border: 1px dashed var(--paper);
 }
 
 .lightbox-caption {
 	max-width: 60ch;
-	font-size: 0.78rem;
+	font-size: 0.82rem;
 	color: var(--paper);
 	text-align: center;
 }
@@ -976,20 +1047,37 @@ a:hover {
 	position: absolute;
 	display: grid;
 	place-items: center;
-	min-width: 2.2rem;
-	height: 2.2rem;
-	padding: 0 0.35rem;
-	border: 1px solid var(--paper);
+	min-width: 2.4rem;
+	height: 2.4rem;
+	padding: 0 0.4rem;
+	border: 1px dashed var(--paper);
 	background: transparent;
 	color: var(--paper);
 	font-family: inherit;
-	font-size: 0.72rem;
+	font-size: 0.78rem;
 	line-height: 1;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		transform 150ms var(--ease-out);
 }
 
-.lightbox button:hover {
-	background: var(--paper);
-	color: #0b0b0b;
+@media (hover: hover) and (pointer: fine) {
+	.lightbox button:hover {
+		background: var(--paper);
+		color: #0b0b0b;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.lightbox button:active {
+		transform: scale(0.94);
+	}
+
+	.lightbox .lightbox-prev:active,
+	.lightbox .lightbox-next:active {
+		transform: translateY(-50%) scale(0.94);
+	}
 }
 
 .lightbox-close {
@@ -1113,6 +1201,29 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Hover motion
+   -------------------------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.project:hover,
+	.post-row:hover {
+		transform: translateX(3px);
+	}
+
+	.photo-strip a:hover img,
+	.photo:hover img {
+		transform: scale(1.03);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.photo-strip a:active,
+	.photo:active {
+		transform: scale(0.985);
+	}
+}
+
+/* --------------------------------------------------------------------------
    Motion preferences
    -------------------------------------------------------------------------- */
 
@@ -1120,7 +1231,14 @@ a:hover {
 	*,
 	*::before,
 	*::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+
+	.site-main .wrap > :not(dialog) {
+		animation: none;
 	}
 }

@@ -1,9 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
-import { getPhotos } from '../utils/photos';
-
-const photos = getPhotos();
 ---
 
 <BaseLayout title="My art & photos" description="A collection of my art and photos." wide>
@@ -12,7 +9,6 @@ const photos = getPhotos();
 		<p class="lede">
 			A collection of my art and photos. No particular order, no particular schedule.
 		</p>
-		<p class="page-meta">{photos.length} images</p>
 	</header>
 
 	<PhotoGrid />

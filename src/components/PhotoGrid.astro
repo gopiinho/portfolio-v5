@@ -27,13 +27,15 @@ const items = await Promise.all(
 				role="button"
 				aria-label={`View larger: ${item.caption}`}
 			>
-				<Image
-					src={item.src}
-					alt={item.alt}
-					widths={[320, 480, 640, 800]}
-					sizes="(min-width: 1024px) 21vw, (min-width: 720px) 30vw, 46vw"
-					loading="lazy"
-				/>
+				<div class="photo-media">
+					<Image
+						src={item.src}
+						alt={item.alt}
+						widths={[320, 480, 640, 800]}
+						sizes="(min-width: 1024px) 21vw, (min-width: 720px) 30vw, 46vw"
+						loading="lazy"
+					/>
+				</div>
 				<figcaption>{item.caption}</figcaption>
 			</figure>
 		))
